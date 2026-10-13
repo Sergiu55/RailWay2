@@ -46,13 +46,15 @@ export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileEuropeOpen, setMobileEuropeOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [loginMode, setLoginMode] = useState("login");
 
   const activeCountry =
     europeCountries.find((country) => country.slug === activeSlug) || europeCountries[0];
 
-  const openLogin = () => {
+  const openLogin = (mode = "login") => {
     setAnchorEl(null);
     setDrawerOpen(false);
+    setLoginMode(mode);
     setLoginOpen(true);
   };
 
@@ -206,7 +208,7 @@ export default function Navbar() {
             <Button
               variant="contained"
               color="primary"
-              onClick={() => setLoginOpen(true)}
+              onClick={() => openLogin("login")}
               startIcon={<LoginIcon />}
               sx={{
                 display: { xs: "none", md: "inline-flex" },
@@ -232,11 +234,11 @@ export default function Navbar() {
                 "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
                 display: { xs: "none", md: "inline-flex" },
                 borderRadius: 999,
+                textTransform: "none",
               }}
-              onClick={(event) => setAnchorEl(event.currentTarget)}
-              endIcon={anchorEl ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              onClick={() => openLogin("register")}
             >
-              Control panel
+              Sign in
             </Button>
 
             <IconButton
@@ -257,7 +259,7 @@ export default function Navbar() {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
       >
-        <MenuItem onClick={openLogin}>Sign in</MenuItem>
+        <MenuItem onClick={() => openLogin("register")}>Sign in</MenuItem>
       </Menu>
 
       <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
@@ -293,14 +295,18 @@ export default function Navbar() {
               <ListItemText primary="About" />
             </ListItemButton>
 
-            <ListItemButton onClick={openLogin}>
+            <ListItemButton onClick={() => openLogin("login")}>
               <ListItemText primary="Sign in" />
             </ListItemButton>
           </List>
         </Box>
       </Drawer>
 
-      <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <LoginDialog
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        initialMode={loginMode}
+      />
     </>
   );
 }
