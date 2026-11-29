@@ -10,7 +10,7 @@ const options = {
     },
     servers: [{ url: "http://localhost:4000" }],
   },
-  apis: ["./server.js"], // files that contain the endpoint comments
+  apis: ["./server.js", "./routes/*.js"],
 };
 
 module.exports = swaggerJsdoc(options);

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AppBar,
   Toolbar,
@@ -9,8 +10,6 @@ import {
   Typography,
   Button,
   IconButton,
-  Menu,
-  MenuItem,
   Drawer,
   List,
   ListItemButton,
@@ -26,7 +25,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import LoginIcon from "@mui/icons-material/Login";
-import LoginDialog from "./LoginDialog";
+import LogoutIcon from "@mui/icons-material/Logout";
 import { europeCountries } from "@/data/europe";
 
 const routeHref = (from, to) =>
@@ -40,22 +39,54 @@ const whiteButtonSx = {
 };
 
 export default function Navbar() {
+  const router = useRouter();
   const [europeOpen, setEuropeOpen] = useState(false);
   const [activeSlug, setActiveSlug] = useState(europeCountries[0]?.slug || "");
-  const [anchorEl, setAnchorEl] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileEuropeOpen, setMobileEuropeOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [loginMode, setLoginMode] = useState("login");
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      let savedUser;
+      try {
+        savedUser = localStorage.getItem("user");
+      } catch (error) {
+        console.error("Could not read the saved user session.", error);
+        return;
+      }
+
+      if (!savedUser) return;
+
+      try {
+        const parsedUser = JSON.parse(savedUser);
+        if (!parsedUser || typeof parsedUser.username !== "string") {
+          console.warn("Ignoring invalid saved user data.");
+          return;
+        }
+        setUser(parsedUser);
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          console.warn("Ignoring malformed saved user data.");
+          return;
+        }
+        console.error("Could not parse the saved user session.", error);
+      }
+
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const activeCountry =
     europeCountries.find((country) => country.slug === activeSlug) || europeCountries[0];
 
-  const openLogin = (mode = "login") => {
-    setAnchorEl(null);
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
     setDrawerOpen(false);
-    setLoginMode(mode);
-    setLoginOpen(true);
+    router.push("/");
   };
 
   return (
@@ -70,12 +101,14 @@ export default function Navbar() {
       >
         <Toolbar sx={{ minHeight: { xs: 72, md: 88 }, px: { xs: 2, md: 3 } }}>
           <Box sx={{ display: "flex", alignItems: "center", flexGrow: 1, minWidth: 0 }}>
-            <Box
-              sx={{
+            <Link
+              href="/"
+              style={{
                 display: "flex",
                 alignItems: "center",
-                color: "#ffffff",
-                mr: 3,
+                color: "#fff",
+                textDecoration: "none",
+                marginRight: 24,
                 minWidth: 0,
               }}
             >
@@ -103,7 +136,7 @@ export default function Navbar() {
               >
                 RAILWAY
               </Typography>
-            </Box>
+            </Link>
 
             <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 1 }}>
               <Box sx={{ position: "relative" }}>
@@ -205,41 +238,68 @@ export default function Navbar() {
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={() => openLogin("login")}
-              startIcon={<LoginIcon />}
-              sx={{
-                display: { xs: "none", md: "inline-flex" },
-                textTransform: "none",
-                bgcolor: "#FFB000",
-                color: "#fff",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
-                fontWeight: 700,
-                borderRadius: 999,
-                px: 2,
-              }}
-            >
-              Login
-            </Button>
+            {user ? (
+              <>
+                <Typography
+                  sx={{ color: "#fff", display: { xs: "none", md: "block" }, mr: 1 }}
+                >
+                  Hello, <b>{user.username}</b>
+                </Typography>
+                <Button
+                  onClick={logout}
+                  startIcon={<LogoutIcon />}
+                  sx={{
+                    display: { xs: "none", md: "inline-flex" },
+                    bgcolor: "#FFB000",
+                    color: "#fff",
+                    boxShadow: "none",
+                    "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
+                  }}
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  component={Link}
+                  href="/login"
+                  variant="contained"
+                  color="primary"
+                  startIcon={<LoginIcon />}
+                  sx={{
+                    display: { xs: "none", md: "inline-flex" },
+                    textTransform: "none",
+                    bgcolor: "#FFB000",
+                    color: "#fff",
+                    boxShadow: "none",
+                    "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
+                    fontWeight: 700,
+                    borderRadius: 999,
+                    px: 2,
+                  }}
+                >
+                  Login
+                </Button>
 
-            <Button
-              variant="contained"
-              sx={{
-                bgcolor: "#FFB000",
-                color: "#fff",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
-                display: { xs: "none", md: "inline-flex" },
-                borderRadius: 999,
-                textTransform: "none",
-              }}
-              onClick={() => openLogin("register")}
-            >
-              Sign in
-            </Button>
+                <Button
+                  component={Link}
+                  href="/register"
+                  variant="contained"
+                  sx={{
+                    bgcolor: "#FFB000",
+                    color: "#fff",
+                    boxShadow: "none",
+                    "&:hover": { bgcolor: "#E69D00", boxShadow: "none" },
+                    display: { xs: "none", md: "inline-flex" },
+                    borderRadius: 999,
+                    textTransform: "none",
+                  }}
+                >
+                  Sign up
+                </Button>
+              </>
+            )}
 
             <IconButton
               color="inherit"
@@ -251,16 +311,6 @@ export default function Navbar() {
           </Box>
         </Toolbar>
       </AppBar>
-
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem onClick={() => openLogin("register")}>Sign in</MenuItem>
-      </Menu>
 
       <Drawer anchor="right" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
         <Box sx={{ width: 280, minHeight: "100%", bgcolor: "#fff" }}>
@@ -295,18 +345,32 @@ export default function Navbar() {
               <ListItemText primary="About" />
             </ListItemButton>
 
-            <ListItemButton onClick={() => openLogin("login")}>
-              <ListItemText primary="Sign in" />
-            </ListItemButton>
+            {user ? (
+              <ListItemButton onClick={logout}>
+                <ListItemText primary={`Logout (${user.username})`} />
+              </ListItemButton>
+            ) : (
+              <>
+                <ListItemButton
+                  component={Link}
+                  href="/login"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <ListItemText primary="Login" />
+                </ListItemButton>
+                <ListItemButton
+                  component={Link}
+                  href="/register"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <ListItemText primary="Sign up" />
+                </ListItemButton>
+              </>
+            )}
           </List>
         </Box>
       </Drawer>
 
-      <LoginDialog
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        initialMode={loginMode}
-      />
     </>
   );
 }
