@@ -9,6 +9,11 @@ const options = {
       description: "API for the RailWay train ticket booking website",
     },
     servers: [{ url: "http://localhost:4000" }],
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+      },
+    },
   },
   apis: ["./server.js", "./routes/*.js"],
 };
