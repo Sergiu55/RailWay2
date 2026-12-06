@@ -71,7 +71,9 @@ model Booking {
   bookingDate DateTime?   @default(now()) @map("booking_date") @db.Timestamp(0)
   status      String?     @default("confirmed") @db.VarChar(20)
   totalPrice  Decimal     @map("total_price") @db.Decimal(10, 2)
-  isReturn    Boolean?    @default(false) @map("is_return")
+  isReturn       Boolean?    @default(false) @map("is_return")
+  contactEmail   String?     @map("contact_email") @db.VarChar(100)
+  seatPreference String?     @map("seat_preference") @db.VarChar(20)
   user        User        @relation(fields: [userId], references: [id])
   trip        Trip        @relation(fields: [tripId], references: [id])
   passengers  Passenger[]
@@ -83,6 +85,7 @@ model Passenger {
   id            Int       @id @default(autoincrement())
   bookingId     Int       @map("booking_id")
   passengerType String    @map("passenger_type") @db.VarChar(20)
+  title         String?   @db.VarChar(10)
   firstName     String    @map("first_name") @db.VarChar(100)
   lastName      String    @map("last_name") @db.VarChar(100)
   seatNumber    String?   @map("seat_number") @db.VarChar(10)

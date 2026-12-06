@@ -3,7 +3,7 @@ import { Box, Typography } from "@mui/material";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import TrainIcon from "@mui/icons-material/Train";
 
-const steps = ["Search", "Timetable", "Passengers", "Payment"];
+const steps = ["Search", "Timetable", "Passengers"];
 
 export default function BookingSteps({ active = 1 }) {
   return (

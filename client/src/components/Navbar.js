@@ -238,6 +238,18 @@ export default function Navbar() {
           </Box>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Button
+              component={Link}
+              href="/my-tickets"
+              sx={{
+                bgcolor: "#fff",
+                color: "#111",
+                boxShadow: "none",
+                "&:hover": { bgcolor: "#f0f0f0", boxShadow: "none" },
+              }}
+            >
+              My tickets
+            </Button>
             {user ? (
               <>
                 <Typography
@@ -343,6 +355,14 @@ export default function Navbar() {
 
             <ListItemButton component={Link} href="/about" onClick={() => setDrawerOpen(false)}>
               <ListItemText primary="About" />
+            </ListItemButton>
+
+            <ListItemButton
+              component={Link}
+              href="/my-tickets"
+              onClick={() => setDrawerOpen(false)}
+            >
+              <ListItemText primary="My tickets" />
             </ListItemButton>
 
             {user ? (
