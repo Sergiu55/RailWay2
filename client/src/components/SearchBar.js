@@ -11,9 +11,6 @@ import {
   Popover,
   Typography,
 } from "@mui/material";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import SearchIcon from "@mui/icons-material/Search";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -21,6 +18,7 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import CloseIcon from "@mui/icons-material/Close";
 import { cities } from "@/data/cities";
+import TwoMonthCalendar from "./TwoMonthCalendar";
 
 const whiteBox = {
   bgcolor: "#fff",
@@ -205,42 +203,41 @@ export default function SearchBar() {
       )}
 
       <Popover open={Boolean(dateAnchor)} anchorEl={dateAnchor} onClose={() => setDateAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "left" }}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateCalendar
-            value={date}
-            onChange={(value) => {
-              setDate(value);
-              if (returnDate && returnDate.isBefore(value, "day")) setReturnDate(null);
-              setDateAnchor(null);
-            }}
-          />
-        </LocalizationProvider>
+        <TwoMonthCalendar
+          value={date}
+          minDate={dayjs()}
+          onChange={(value) => {
+            setDate(value);
+            if (returnDate && returnDate.isBefore(value, "day")) setReturnDate(null);
+            setDateAnchor(null);
+          }}
+        />
       </Popover>
 
       <Popover open={Boolean(returnAnchor)} anchorEl={returnAnchor} onClose={() => setReturnAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "left" }}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <Box sx={{ p: 1 }}>
-            <DateCalendar
-              value={returnDate || date}
-              onChange={(value) => {
-                setReturnDate(value);
+        <Box sx={{ p: 1 }}>
+          <TwoMonthCalendar
+            value={returnDate}
+            marked={date}
+            minDate={date}
+            onChange={(value) => {
+              setReturnDate(value);
+              setReturnAnchor(null);
+            }}
+          />
+          {returnDate && (
+            <Button
+              startIcon={<CloseIcon />}
+              onClick={() => {
+                setReturnDate(null);
                 setReturnAnchor(null);
               }}
-            />
-            {returnDate && (
-              <Button
-                startIcon={<CloseIcon />}
-                onClick={() => {
-                  setReturnDate(null);
-                  setReturnAnchor(null);
-                }}
-                sx={{ width: "100%", textTransform: "none", mt: 1 }}
-              >
-                Remove return
-              </Button>
-            )}
-          </Box>
-        </LocalizationProvider>
+              sx={{ width: "100%", textTransform: "none", mt: 1 }}
+            >
+              Remove return
+            </Button>
+          )}
+        </Box>
       </Popover>
 
       <Popover open={Boolean(paxAnchor)} anchorEl={paxAnchor} onClose={() => setPaxAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "left" }}>
